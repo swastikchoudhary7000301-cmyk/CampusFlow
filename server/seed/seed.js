@@ -38,17 +38,15 @@ try {
 
   const people = {};
   for (const spec of userSpecs) {
-    let user = await User.findOne({ email: spec.email }).select('+password');
-    if (!user) user = new User(spec);
-    else {
-      user.name = spec.name;
-      // Reset demo credentials on every seed run; the User save hook hashes this value.
-      user.password = spec.password;
-      user.role = spec.role;
-      user.department = spec.department;
-      user.collegeId = spec.collegeId;
+    let user = await User.findOne({ email: spec.email });
+    if (!user) {
+      // Create a demo account only when its email does not already exist.
+      // Never overwrite an existing account's password, role, or profile.
+      user = new User(spec);
+      await user.save();
+    } else if (user.role !== spec.role) {
+      throw new Error(`Demo email ${spec.email} already belongs to a ${user.role} account. No account was changed.`);
     }
-    await user.save();
     people[spec.email] = user;
   }
 
@@ -66,7 +64,17 @@ try {
     ['Campus Cleanliness Campaign','Student volunteers are invited to participate in the campus cleanliness and sustainability drive.','General',false,faculty[2]],
     ['Scholarship Document Verification','Students applying for scholarships should submit complete and verified documents to the student section.','Academic',true,admin],
     ['Sports Registration Open','Registrations are open for inter-department cricket, badminton, chess and athletics events.','Events',false,faculty[3]],
-    ['Computer Lab Maintenance','Lab 2 will remain unavailable during scheduled system maintenance. Use the other available laboratories.','General',false,admin]
+    ['Computer Lab Maintenance','Lab 2 will remain unavailable during scheduled system maintenance. Use the other available laboratories.','General',false,admin],
+    ['Academic Calendar Update','The updated academic calendar is available from the academic office. Students should review the revised dates.','Academic',false,admin],
+    ['Hackathon Team Registration','Students interested in the inter-college hackathon can register in teams through the department coordinator.','Events',true,faculty[0]],
+    ['Fee Payment Reminder','Students are requested to check their fee status and complete pending payments through the approved college process.','General',true,admin],
+    ['Guest Lecture on Cloud Computing','A guest lecture covering cloud platforms and deployment practices will be held in the seminar hall.','Events',false,faculty[1]],
+    ['Internal Practical Schedule','The department practical schedule will be shared by the respective subject faculty.','Examination',true,admin],
+    ['Lost and Found Desk','Items found on campus can be collected from the student help desk after verification.','General',false,admin],
+    ['Industrial Visit Registration','Interested students should submit their names to their department coordinator for the upcoming industrial visit.','Academic',false,faculty[2]],
+    ['Cyber Security Awareness Session','Attend the awareness session on password safety, phishing and responsible use of campus systems.','Events',false,faculty[3]],
+    ['Sports Ground Maintenance','The main sports ground will be temporarily unavailable during maintenance.','General',false,admin],
+    ['Department Technical Seminar','The department seminar will include student presentations and an interactive question session.','Events',false,faculty[0]]
   ];
   for (const [title,description,category,isImportant,createdBy] of notices) {
     await Notice.updateOne({title,createdBy:createdBy._id},{$setOnInsert:{title,description,category,isImportant,isPublished:true,createdBy:createdBy._id}},{upsert:true});
@@ -84,7 +92,24 @@ try {
     ['Power socket damaged','Electricity','The power socket near the faculty desk is loose.','Block A, Room 305','Pending',8,null],
     ['Lab equipment assistance','Laboratory','The electronics lab equipment needs inspection before the practical session.','Electronics Lab','In Progress',9,3],
     ['Dustbin replacement required','Cleanliness','The corridor dustbin is damaged and needs replacement.','Main Academic Corridor','Rejected',10,2],
-    ['Library study room booking display','Library','The room availability display is not updating correctly.','Central Library, Study Room','Pending',11,null]
+    ['Library study room booking display','Library','The room availability display is not updating correctly.','Central Library, Study Room','Pending',11,null],
+    ['Classroom fan making noise','Classroom','The ceiling fan is making unusual noise during lectures.','Academic Block, Room 212','Pending',0,null],
+    ['Water dispenser not cooling','Water','The dispenser provides water but the cooling function is not working.','Block C, First Floor','Assigned',1,0],
+    ['Lab keyboard replacement','Laboratory','A keyboard has several non-functional keys and needs replacement.','Computer Lab 2, PC 14','In Progress',2,1],
+    ['Corridor light flickering','Electricity','The corridor light flickers frequently and needs inspection.','Block A, Second Floor','Resolved',3,2],
+    ['Classroom board cleaning','Cleanliness','The classroom board and front area need cleaning before the next lecture.','Room 116','Pending',4,null],
+    ['Campus Wi-Fi weak signal','Internet/Wi-Fi','The wireless signal is weak near the seminar hall.','Seminar Hall','Assigned',5,3],
+    ['Library chair repair','Library','A reading chair is loose and should be repaired.','Central Library, Reading Area','Pending',6,null],
+    ['Electrical switchboard issue','Electricity','One switch on the classroom board is not working properly.','Block B, Room 109','In Progress',7,0],
+    ['Laboratory mouse not working','Laboratory','The mouse connected to the workstation is not responding.','IT Lab, PC 21','Resolved',8,1],
+    ['Wash basin tap leakage','Water','The tap continues to leak after being closed.','Block C, Ground Floor','Pending',9,null],
+    ['Classroom door latch repair','Classroom','The classroom door latch is difficult to operate.','Room 302','Assigned',10,2],
+    ['Dust accumulation in lab','Cleanliness','The laboratory workstations need dust cleaning.','Electronics Lab','In Progress',11,3],
+    ['Projector remote missing','Classroom','The projector remote is not available in the classroom.','Room 205','Pending',0,null],
+    ['Network port not active','Internet/Wi-Fi','The wired network port near the instructor desk is inactive.','IT Lab, Instructor Desk','Resolved',1,1],
+    ['Broken library shelf edge','Library','A shelf edge is damaged and should be repaired.','Central Library, Shelf Section B','Pending',2,null],
+    ['Drinking water station cleaning','Cleanliness','The drinking water station area requires cleaning.','Block A, Ground Floor','Assigned',3,2],
+    ['Practical equipment inspection','Laboratory','The practical equipment should be checked before the next scheduled lab.','Physics Laboratory','In Progress',4,0]
   ];
   for (const [title,category,description,location,status,studentIndex,facultyIndex] of complaintSpecs) {
     const createdBy=students[studentIndex];
