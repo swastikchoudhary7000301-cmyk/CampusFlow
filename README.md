@@ -18,7 +18,7 @@ Many routine college processes depend on paper forms, physical visits and scatte
 - Role-aware navigation and backend authorization.
 - Student, faculty and administrator dashboards with database-backed counts.
 - Notice creation, search, category filtering and admin deletion.
-- Complaint submission, file attachment, assignment field and status history.
+- Complaint submission, file attachment, assignment field, status history and CSV export of the filtered complaint register.
 - Leave and document request workflows with remarks and history.
 - Admin user search, role filter, account activation/deactivation and deletion.
 - Profile editing, responsive layout and black/white interface with a theme toggle.
@@ -89,7 +89,7 @@ JWT_SECRET=use_a_long_random_secret_here
 CLIENT_URL=http://localhost:5173
 ```
 
-Seed demo data (this clears existing CampusFlow collections in the configured database):
+Seed demo data (safe to rerun; existing records are preserved and demo records are added only once):
 
 ```bash
 npm run seed --prefix server
@@ -138,7 +138,7 @@ Change demo passwords before exposing the application publicly.
 Passwords are hashed using bcryptjs. Protected routes use signed JWTs. Role checks run on the API, not just in the interface. Multer limits upload size and accepted MIME types. Helmet, CORS and a basic API rate limiter are enabled. Use HTTPS, a strong JWT secret, production CORS settings and managed file storage before deployment.
 
 ## Current scope and future improvements
-This is a runnable academic project foundation. Possible next improvements include email/in-app notifications, pagination controls on every large list, department-level assignment rules, downloadable generated certificates, audit logs, Cloudinary storage, automated API tests and deployment configuration.
+This is a runnable academic project foundation. The demo seed now creates an expanded set of users, notices, complaints, leave requests and document requests without deleting existing records. The complaint register also supports CSV export. Possible next improvements include email/in-app notifications, pagination controls on every large list, department-level assignment rules, downloadable generated certificates, audit logs, Cloudinary storage, automated API tests and deployment configuration.
 
 ## Viva explanation
 1. React pages call REST APIs through Axios.
