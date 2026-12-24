@@ -42,6 +42,8 @@ try {
     if (!user) user = new User(spec);
     else {
       user.name = spec.name;
+      // Reset demo credentials on every seed run; the User save hook hashes this value.
+      user.password = spec.password;
       user.role = spec.role;
       user.department = spec.department;
       user.collegeId = spec.collegeId;
